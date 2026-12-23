@@ -499,7 +499,11 @@ public class ElytronHttpExchange implements HttpExchangeSpi {
             @Override
             public Object getAttachment(String key) {
                 if (supportsAttachments()) {
-                    return session.getAttribute(key);
+                    try {
+                        return session.getAttribute(key);
+                    } catch (IllegalStateException cause) {
+                        log.debug("Unable to get attachment, session is invalid", cause);
+                    }
                 }
                 return null;
             }

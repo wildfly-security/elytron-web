@@ -274,7 +274,14 @@ class ElytronHttpServletExchange extends ElytronHttpExchange {
 
             @Override
             public Object getAttachment(String key) {
-                return (exists()) ? session.getAttribute(key) : null;
+                if (exists()) {
+                    try {
+                        return session.getAttribute(key);
+                    } catch (IllegalStateException cause) {
+                        log.debug("Unable to get attachment, session is invalid", cause);
+                    }
+                }
+                return null;
             }
 
             @Override
@@ -291,6 +298,9 @@ class ElytronHttpServletExchange extends ElytronHttpExchange {
             public boolean changeID() {
                 if (exists()) {
                     Session session = sessionManager.getSession(exchange, sessionConfig);
+                    if (session == null) {
+                        throw new IllegalStateException("Unable to change session ID, session is invalid or its ID was already changed");
+                    }
                     session.changeSessionId(exchange, sessionConfig);
 
                     return true;
