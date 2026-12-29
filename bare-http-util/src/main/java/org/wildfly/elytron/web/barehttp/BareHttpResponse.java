@@ -99,6 +99,10 @@ public class BareHttpResponse {
             this.statusCode = statusCode;
         }
 
+        int getStatusCode() {
+            return statusCode;
+        }
+
         boolean isChunkedEncoding() {
             return chunkedEncoding;
         }
